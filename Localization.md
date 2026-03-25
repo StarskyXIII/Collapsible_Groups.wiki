@@ -8,7 +8,7 @@ This page explains how to translate group display names — both for built-in gr
 
 ## Built-in group translations
 
-Built-in groups are groups shipped with the mod itself (for example, the Iron's Spellbooks spell scroll groups). Their translation files live in the `group_lang` folder of the repository:
+Built-in groups are groups shipped with the mod itself (for example, the Iron's Spell spell scroll groups). Their translation files live in the `group_lang` folder of the repository:
 
 ```
 common/src/main/resources/assets/collapsible_groups/group_lang/
