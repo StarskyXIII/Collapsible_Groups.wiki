@@ -1,4 +1,6 @@
-Welcome to the Collapsible Groups wiki!
+# Collapsible Groups — Wiki
+
+Welcome to the Collapsible Groups wiki.
 
 ## Start Here
 
@@ -41,3 +43,11 @@ For mod authors who need to provide default groups from Java, define generic ing
 - [Core Concepts](Java-API) — core model, `GroupFilter`, and `Filters` helpers
 - [GroupDefinition](Java-API-GroupDefinition) — the full group object, display names, icons, and examples
 - [Providers and Advanced Usage](Java-API-Providers) — `DefaultGroupProvider`, `CGApi`, override behavior, and editor impact
+
+---
+
+## Localization
+
+For anyone who wants to translate built-in group names or generate translation files for custom groups.
+
+- [Localization](Localization) — contributing translations for built-in groups, using `/cg group_key dump` for custom groups, and cleaning up stale keys
