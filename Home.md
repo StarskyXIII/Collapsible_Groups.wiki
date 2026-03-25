@@ -1,4 +1,4 @@
-Welcome to the Collapsible_Groups wiki!
+Welcome to the Collapsible Groups wiki!
 # Collapsible Groups — Wiki
 
 Welcome to the Collapsible Groups wiki.
