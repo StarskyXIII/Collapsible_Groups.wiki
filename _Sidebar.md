@@ -12,3 +12,6 @@
 - [Start Here: Core Concepts](Java-API)
 - [GroupDefinition](Java-API-GroupDefinition)
 - [Providers and Advanced Usage](Java-API-Providers)
+
+### Localization
+- [Translation Guide](Localization)
