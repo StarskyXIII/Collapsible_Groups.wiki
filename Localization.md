@@ -8,7 +8,7 @@ This page explains how to translate group display names — both for built-in gr
 
 ## Built-in group translations
 
-Built-in groups are groups shipped with the mod itself (for example, the Iron's Spell spell scroll groups). Their translation files live in the `group_lang` folder of the repository:
+Built-in groups are groups shipped with the mod itself (for example, the Iron's Spellbooks spell scroll groups). Their translation files live in the `group_lang` folder of the repository:
 
 ```
 common/src/main/resources/assets/collapsible_groups/group_lang/
@@ -58,6 +58,20 @@ For example:
 
 This outputs a translation file containing every key needed for your current custom groups in the specified language.
 
+The generated file is written to the mod's config folder:
+
+```
+config/collapsiblegroups/lang/<language>.json
+```
+
+For example, dumping `en_us` creates or updates:
+
+```
+config/collapsiblegroups/lang/en_us.json
+```
+
+If the file already exists, the command keeps your existing entries and only adds any missing keys.
+
 ### Removing unused keys
 
 Over time, groups may be renamed or removed, leaving stale translation keys in the file. To produce a clean output that omits any keys with no corresponding group, append `clean`:
@@ -76,10 +90,24 @@ The `clean` flag filters the output down to only keys that are still in use. Thi
 
 ---
 
+## Translation lookup order
+
+When the mod resolves a group name, it checks translations in this order:
+
+1. `config/collapsiblegroups/lang/<language>.json`
+2. Minecraft language assets such as `assets/.../lang/<language>.json`
+3. The group's fallback plain-text name
+
+This means a translation placed in the `config` folder takes priority over bundled mod translations and resource-pack-style language entries.
+
+---
+
 ## Summary
 
 | Goal | How |
 |---|---|
 | Translate a built-in group | Contribute to `group_lang/` on GitHub |
 | Generate keys for custom groups | `/cg group_key dump <language>` |
+| Find the generated custom translation file | `config/collapsiblegroups/lang/<language>.json` |
+| Override any existing translation | Edit `config/collapsiblegroups/lang/<language>.json` |
 | Remove stale keys from the output | `/cg group_key dump <language> clean` |
