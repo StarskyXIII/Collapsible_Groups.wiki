@@ -248,6 +248,28 @@ Notes:
 - object filters with multiple keys compile as `ALL(...)`
 - item object filters currently support `itemId`, `itemTag`, `itemNamespace`, `blockTag`, `itemPathStartsWith`, and `itemPathEndsWith`
 
+### Example 9: mixed structured filters in one group
+
+```js
+RecipeViewerEvents.groupEntries('item', event => {
+  event.group(
+    [
+      { blockTag: 'minecraft:logs', itemNamespace: 'minecraft' },
+      { itemNamespace: 'mcwroofs', itemPathStartsWith: 'gutter_' }
+    ],
+    'mypack:wood_and_roof_mix',
+    'Wood and Roof Mix'
+  )
+})
+```
+
+Why this is a good mixed example:
+
+- the first branch uses `blockTag + itemNamespace` as a direct structured filter
+- the second branch uses `itemNamespace + itemPathStartsWith` for a naming-based mod family
+- the array gives you OR behavior without dropping back to a large JS predicate
+- if you also need exclusions for an `itemPath*` branch, JSON is usually the clearer long-term format
+
 ---
 
 ## Reference: Fluid
@@ -324,6 +346,35 @@ RecipeViewerEvents.groupEntries('mekanism:chemical', event => {
   )
 })
 ```
+
+---
+
+## Final Mixed Example
+
+If you want one last copyable example that uses the newer item methods together, this is a good pattern to keep around:
+
+```js
+RecipeViewerEvents.groupEntries('item', event => {
+  event.group(
+    [
+      { blockTag: 'minecraft:logs', itemNamespace: 'minecraft' },
+      { itemNamespace: 'mcwroofs', itemPathStartsWith: 'gutter_' },
+      { itemNamespace: 'mcwfurnitures', itemPathEndsWith: '_chair' }
+    ],
+    'mypack:wood_and_macaw_mix',
+    'Wood and Macaw Mix'
+  )
+})
+```
+
+This works well because:
+
+- `blockTag` handles block-backed vanilla families cleanly
+- `itemPathStartsWith` handles prefix-based mod naming
+- `itemPathEndsWith` handles suffix-based mod naming
+- each branch stays structured and readable instead of turning into one large JS predicate
+
+If you need exclusions on top of this kind of rule, JSON is usually the better long-term format.
 
 ---
 
