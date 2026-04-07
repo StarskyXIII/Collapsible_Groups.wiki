@@ -461,12 +461,12 @@ This kind of rule is useful when you want one group to combine a stable block-ba
 }
 ```
 
-Why this is a good mixed example:
+This pattern works well when one part of the group is tag-driven and another part is naming-driven:
 
-- `block_tag` handles block-backed vanilla logs cleanly
-- `item_path_starts_with` handles a mod family that is organized by registry naming
-- `namespace` keeps the path filter narrow and more efficient
-- `not` lets you carve out one exception without hard-coding the entire group
+- use `block_tag` when the source category really lives in block tags
+- use `item_path_starts_with` when a mod organizes a family by registry naming
+- keep `namespace` alongside path-based matching to stay narrow and easier to reason about
+- use `not` when you only need to exclude one or two specific items
 
 ---
 
