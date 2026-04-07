@@ -16,7 +16,7 @@ This page explains how to define Collapsible Groups in JSON, including file stru
 
 - For fixed, maintainable rules, JSON should usually be your default choice
 - Nested logic and exclusion logic are usually clearer in JSON
-- If players are expected to edit groups in the GUI, avoid `All`, `Not`, `Namespace`, `HasComponent`, and nested structures
+- If players are expected to edit groups in the GUI, avoid `All`, `Not`, `Namespace`, `BlockTag`, `item_path_*`, `HasComponent`, and nested structures
 
 ## Quick Start
 
@@ -70,6 +70,18 @@ Key fields:
 { "type": "mekanism:chemical", "tag": "mekanism:gases" }
 ```
 
+#### BlockTag
+
+```json
+{ "block_tag": "minecraft:logs" }
+```
+
+Notes:
+
+- `BlockTag` is item-only
+- it matches `BlockItem` entries by checking the backing block tag, not the item tag
+- groups that use `BlockTag` are currently read-only in the player editor
+
 #### Namespace
 
 ```json
@@ -88,6 +100,20 @@ Key fields:
 ```
 
 Note: `ExactStack` currently only supports item. There is no equivalent exact-stack JSON entry point for fluid or generic types.
+
+#### ItemPathStartsWith / ItemPathEndsWith
+
+```json
+{ "item_path_starts_with": "gutter_" }
+{ "item_path_ends_with": "_chair" }
+```
+
+Notes:
+
+- these are item-only filters
+- they match against the registry path, not the full `namespace:path`
+- for `mcwroofs:gutter_middle_yellow`, the path is `gutter_middle_yellow`
+- groups that use these nodes are currently read-only in the player editor
 
 #### HasComponent
 
@@ -237,6 +263,45 @@ Good for small groups with clear boundaries where you want stable results.
 ```
 
 Useful when you want to narrow a broad shared tag back down to one namespace.
+
+### Example 2b: block tag for block-backed item groups
+
+```json
+{
+  "id": "mypack:logs_by_block_tag",
+  "name": {
+    "translate": "group.collapsible_groups.mypack.logs_by_block_tag",
+    "fallback": "Logs by Block Tag"
+  },
+  "enabled": true,
+  "filter": {
+    "block_tag": "minecraft:logs"
+  }
+}
+```
+
+Use this when the grouping source is a block tag rather than an item tag.
+
+### Example 2c: item namespace + item path suffix
+
+```json
+{
+  "id": "mypack:macaw_chairs",
+  "name": {
+    "translate": "group.collapsible_groups.mypack.macaw_chairs",
+    "fallback": "Macaw Chairs"
+  },
+  "enabled": true,
+  "filter": {
+    "all": [
+      { "type": "item", "namespace": "mcwfurnitures" },
+      { "item_path_ends_with": "_chair" }
+    ]
+  }
+}
+```
+
+This is useful for mods whose item families are organized by registry naming conventions instead of tags.
 
 ### Example 3: exclusion group with tag + NOT
 
