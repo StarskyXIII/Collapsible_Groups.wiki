@@ -52,13 +52,17 @@ Current node types:
 - `Not`
 - `Id`
 - `Tag`
+- `BlockTag`
+- `ItemPathStartsWith`
+- `ItemPathEndsWith`
 - `Namespace`
 - `ExactStack`
 - `HasComponent`
+- `ComponentPath`
 
 You can think of them in two groups:
 
-- **atomic nodes**: `Id`, `Tag`, `Namespace`, `ExactStack`, `HasComponent`
+- **atomic nodes**: `Id`, `Tag`, `BlockTag`, `ItemPathStartsWith`, `ItemPathEndsWith`, `Namespace`, `ExactStack`, `HasComponent`, `ComponentPath`
 - **structural nodes**: `Any`, `All`, `Not`
 
 Why this matters:
@@ -80,6 +84,9 @@ Filters.not(...)
 
 Filters.id(type, id)
 Filters.tag(type, tag)
+Filters.blockTag(tag)
+Filters.itemPathStartsWith(prefix)
+Filters.itemPathEndsWith(suffix)
 Filters.namespace(type, namespace)
 Filters.exactStack(...)
 
@@ -96,7 +103,14 @@ Filters.genericTag(...)
 Filters.genericNamespace(...)
 
 Filters.itemComponent(componentTypeId, encodedValue)
+Filters.itemComponentPath(componentTypeId, path, expectedValue)
 ```
+
+Notes:
+
+- `Filters.blockTag(...)` is item-only. It matches item entries by checking whether the backing `BlockItem`'s block belongs to the given block tag.
+- `Filters.itemPathStartsWith(...)` and `Filters.itemPathEndsWith(...)` are also item-only. They match against the registry path part of the item ID, for example `gutter_middle_yellow` in `mcwroofs:gutter_middle_yellow`.
+- The player editor currently treats `BlockTag` and `itemPath*` filters as read-only / unsupported.
 
 ---
 
