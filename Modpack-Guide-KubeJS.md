@@ -15,6 +15,7 @@ This page explains how to define Collapsible Groups in KubeJS, including the com
 ## Quick Take
 
 - item rules are the most flexible, but structured forms are still better than predicates whenever possible
+- item object filters can compile directly for `itemId`, `itemTag`, `itemNamespace`, `blockTag`, `itemPathStartsWith`, and `itemPathEndsWith`
 - for fluid and generic types, stay with exact ID, `#tag`, `@namespace`, and list OR
 - treat JS predicates as a fallback path, not your main long-term maintenance strategy
 - JS functions are not supported for generic types
@@ -24,8 +25,9 @@ This page explains how to define Collapsible Groups in KubeJS, including the com
 The usual order of preference is:
 
 1. See whether exact / tag / namespace / list is enough
-2. Then decide whether `.or()`, `.and()`, or `.except()` expresses the structure clearly
-3. Only use item JS predicates when you cannot express the rule cleanly as a structure
+2. For item groups, check whether an object filter can express the rule clearly
+3. Then decide whether `.or()`, `.and()`, or `.except()` expresses the structure clearly
+4. Only use item JS predicates when you cannot express the rule cleanly as a structure
 
 That approach usually produces rules that are easier to understand and less sensitive to changes in JEI visibility.
 
@@ -70,8 +72,12 @@ Common item examples:
 
 - `'minecraft:barrel'`
 - `'#minecraft:logs'`
+- `'block:#minecraft:logs'`
 - `'@minecraft'`
 - `['minecraft:barrel', 'minecraft:chest']`
+- `{ itemNamespace: 'mcwfurnitures', itemPathEndsWith: '_chair' }`
+- `{ itemNamespace: 'mcwroofs', itemPathStartsWith: 'gutter_' }`
+- `{ blockTag: 'minecraft:logs' }`
 - `Ingredient.of('minecraft:barrel').or(...)`
 - `Ingredient.of(...).and(...)`
 - `Ingredient.of(...).except(...)`
@@ -203,6 +209,44 @@ RecipeViewerEvents.groupEntries('item', event => {
   )
 })
 ```
+
+### Example 7: structured object filter for item path matching
+
+```js
+RecipeViewerEvents.groupEntries('item', event => {
+  event.group(
+    { itemNamespace: 'mcwfurnitures', itemPathEndsWith: '_chair' },
+    'mypack:macaw_chairs',
+    'Macaw Chairs'
+  )
+})
+```
+
+This compiles directly into structured filter nodes. It is usually a better long-term choice than a JS predicate like `stack => stack.id.endsWith('_chair')`.
+
+### Example 8: block tag with string or object syntax
+
+```js
+RecipeViewerEvents.groupEntries('item', event => {
+  event.group(
+    'block:#minecraft:logs',
+    'mypack:logs_by_block_tag',
+    'Logs by Block Tag'
+  )
+
+  event.group(
+    { blockTag: 'minecraft:logs', itemNamespace: 'minecraft' },
+    'mypack:vanilla_logs_by_block_tag',
+    'Vanilla Logs by Block Tag'
+  )
+})
+```
+
+Notes:
+
+- `block:#...` is item-only
+- object filters with multiple keys compile as `ALL(...)`
+- item object filters currently support `itemId`, `itemTag`, `itemNamespace`, `blockTag`, `itemPathStartsWith`, and `itemPathEndsWith`
 
 ---
 
