@@ -424,6 +424,50 @@ If you write:
 
 that refers to one exact variant. This matters a lot for potions, enchanted books, and component-heavy items.
 
+### Example 7: mixing block tag, namespace, path, and exclusion
+
+This kind of rule is useful when you want one group to combine a stable block-backed category with a naming-convention family, while still excluding a few unwanted entries.
+
+```json
+{
+  "id": "mypack:wood_and_roof_mix",
+  "name": {
+    "translate": "group.collapsible_groups.mypack.wood_and_roof_mix",
+    "fallback": "Wood and Roof Mix"
+  },
+  "enabled": true,
+  "filter": {
+    "any": [
+      {
+        "all": [
+          { "block_tag": "minecraft:logs" },
+          { "type": "item", "namespace": "minecraft" }
+        ]
+      },
+      {
+        "all": [
+          { "type": "item", "namespace": "mcwroofs" },
+          { "item_path_starts_with": "gutter_" },
+          {
+            "not": {
+              "type": "item",
+              "id": "mcwroofs:gutter_middle_light_blue"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Why this is a good mixed example:
+
+- `block_tag` handles block-backed vanilla logs cleanly
+- `item_path_starts_with` handles a mod family that is organized by registry naming
+- `namespace` keeps the path filter narrow and more efficient
+- `not` lets you carve out one exception without hard-coding the entire group
+
 ---
 
 **Continue reading:**
