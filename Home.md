@@ -1,53 +1,31 @@
 # Collapsible Groups — Wiki
 
-Welcome to the Collapsible Groups wiki.
+Collapsible Groups lets you fold related items, fluids, and even custom mod ingredients (like Mekanism chemicals) into a single collapsible entry in the JEI ingredient list. One click expands the group; another collapses it back to a single icon. Less scrolling, more finding.
 
 ## Start Here
 
-If you're not sure where to begin, use this quick split:
+Not sure where to begin? Pick the line that sounds like you:
 
-- If you only want to organize JEI groups in-game, read [Player Guide](Player-Guide)
-- If you want to build or maintain groups for a modpack, start with [Overview and Getting Started](Modpack-Guide)
-- If you already know you want config files, use [JSON Guide](Modpack-Guide-JSON); if you want to keep rules with existing scripts, use [KubeJS Guide](Modpack-Guide-KubeJS)
-- If you are a mod developer and want to provide groups from code or integrate KubeJS, read [Java API: Core Concepts](Java-API)
+- **"I just want to tidy up my JEI list."** → [Player Guide](Player-Guide). The in-game editor can do everything — grouping, rules, icons, colors — no files needed.
+- **"I'm building a modpack and want groups to ship with my scripts."** → [KubeJS Guide](Modpack-Guide-KubeJS).
+- **"I version-control my pack and want to edit the group files directly."** → [Config File Reference](Config-Reference).
+- **"I'm a mod developer and want to ship built-in groups or hook up my own ingredient type."** → [Java API](Java-API).
+- **"I want to translate group names."** → [Localization](Localization).
 
----
+## What Can It Group?
 
-## Players
+Three kinds of entries, all in the same group if you like:
 
-For players who only want to organize JEI groups in-game and do not plan to touch JSON, KubeJS, or Java.
+- **Items** — the classic case: all the oak furniture, every music disc, one group each.
+- **Fluids** — water, lava, every Create or Mekanism fluid.
+- **Custom ingredient types** — anything another mod displays in JEI: Mekanism chemicals, Productive Bees, Applied Replication matter, and so on. The in-game editor and config files pick these up automatically; only KubeJS scripting needs the type pre-registered by a mod.
 
-- [Player Guide](Player-Guide)
+## The Three Ways to Make Groups
 
----
+| You are… | Use… | Groups live in… |
+|---|---|---|
+| A player (or a pack dev who likes GUIs) | The in-game editor | `config/collapsiblegroups/groups/*.json` — ship them with your pack if you want |
+| A pack dev with existing KubeJS scripts (NeoForge) | `RecipeViewerEvents.groupEntries()` | Your scripts |
+| A mod developer | `DefaultGroupProvider` | Your mod jar |
 
-## Modpack Developers
-
-For pack authors who want to build or maintain groups and need to choose an entry point.
-
-Recommended reading order:
-
-1. [Overview and Getting Started](Modpack-Guide)
-2. [JSON Guide](Modpack-Guide-JSON) or [KubeJS Guide](Modpack-Guide-KubeJS)
-
-- [Overview and Getting Started](Modpack-Guide) — when to use JSON, when to use KubeJS, why groups become read-only, and how to troubleshoot
-- [JSON Guide](Modpack-Guide-JSON) — JSON format, node types, and full examples
-- [KubeJS Guide](Modpack-Guide-KubeJS) — compile / fallback model and Item / Fluid / Generic Type examples
-
----
-
-## Mod Developers (Java API)
-
-For mod authors who need to provide default groups from Java, define generic ingredient types, or integrate KubeJS.
-
-- [Core Concepts](Java-API) — core model, `GroupFilter`, and `Filters` helpers
-- [GroupDefinition](Java-API-GroupDefinition) — the full group object, display names, icons, and examples
-- [Providers and Advanced Usage](Java-API-Providers) — `DefaultGroupProvider`, `CGApi`, override behavior, and editor impact
-
----
-
-## Localization
-
-For anyone who wants to translate built-in group names or generate translation files for custom groups.
-
-- [Localization](Localization) — contributing translations for built-in groups, using `/cg group_key dump` for custom groups, and cleaning up stale keys
+All three produce the same kind of group and the same rule model underneath — they differ only in where the definition lives and who maintains it.
