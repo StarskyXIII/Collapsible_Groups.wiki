@@ -1,17 +1,22 @@
 **[Home](Home)**
 
-### Players
+---
+
+**Players**
 - [Player Guide](Player-Guide)
 
-### Modpack Developers
-- [Start Here: Overview and Getting Started](Modpack-Guide)
-- [JSON Guide](Modpack-Guide-JSON)
+---
+
+**Modpack Developers**
 - [KubeJS Guide](Modpack-Guide-KubeJS)
+- [Config File Reference](Config-Reference)
 
-### Java API (Mod Developers)
-- [Start Here: Core Concepts](Java-API)
-- [GroupDefinition](Java-API-GroupDefinition)
-- [Providers and Advanced Usage](Java-API-Providers)
+---
 
-### Localization
+**Mod Developers**
+- [Java API](Java-API)
+
+---
+
+**Localization**
 - [Translation Guide](Localization)
