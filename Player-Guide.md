@@ -2,174 +2,79 @@
 
 > [Home](Home) › Player Guide
 
-This page is for regular players. It explains what the in-game editor is good at, where its limits are, and when a modpack author needs to step in.
+Everything on this page happens in-game. You don't need to touch a single file — the editor can build simple "these five items" groups and full rule-based groups ("all vanilla logs except oak") alike.
 
-## Who This Page Is For
+## Getting Around
 
-- Players who want to organize JEI groups directly in-game
-- Players who do not plan to write JSON, KubeJS, or Java
-- Players who want a clear boundary between what the editor can do and what it cannot
+- Open your inventory with JEI visible. To the left of JEI's config button you'll find the **Groups** button — it opens the **Group Manager**.
+- The Manager shows every group as a card: icon, name, member count, and an enable/disable switch. What else you can do depends on where the group came from:
+  - **Your own groups** — edit, delete, everything.
+  - **Groups from a mod or a KubeJS script** — enable/disable, plus **Copy as Custom** (more below). The source owns them, so direct editing is off.
+  - Batch-select cards to enable/disable many at once (batch delete works on your own groups).
+- In the JEI list itself, a group shows up as a single stacked icon with a count badge. **Click to expand or collapse it.** Hover for a preview of what's inside.
 
-## Quick Take
+## Quick Start: Your First Group
 
-- If you want to put a few specific items into one group, the player editor is a good fit
-- If you need exclusion rules, intersections, namespace limits, or component-based rules, it usually is not
-- Read-only usually does not mean broken; it usually means the rule is more advanced than the editor supports
+Say you want barrels, crafting tables, and chests in one group:
 
-## What the Player Editor Is Good At
+1. Open the Group Manager and hit **New Group**.
+2. Type a name — "Utility Blocks".
+3. You land on the **Contents** tab. Search for `barrel` on the left, click it to add. Repeat for the others.
+4. The right side shows a live preview of the group.
+5. **Save.** Done — the JEI list now shows one entry instead of three.
 
-Think of the player editor as a quick organization tool. It works best for:
+## The Three Editor Tabs
 
-- putting several specific items into one group
-- grouping variants of the same item together
-- renaming a group
-- enabling or disabling a group
-- viewing the rule summary
+### Contents — pick things by hand
 
-If you want logic like “match A but exclude B”, “must satisfy two conditions”, “only from one mod”, or “filter by data component value”, the player editor is usually not the right tool.
+The left panel lists everything JEI knows about, split into **Items**, **Fluids**, and **Other Types** tabs. Other Types is where custom mod ingredients live — Mekanism chemicals, Applied Replication matter, anything a mod shows in JEI. They appear automatically; you never need to enable support for them.
 
-## Quick Start
+Handy tricks:
 
-The normal flow looks like this:
+- The search box understands `@mod` (by mod), `#tag` (by tag), and `$text` (by tooltip text). Hover the box for a reminder.
+- **Drag across the grid** to add or remove a whole run of entries at once.
+- For items with variants (potions, enchanted books): a plain click adds the exact variant you're looking at (when it carries extra data), while **Ctrl-click adds the whole item — all variants**. If the group picked up variants you didn't want, you probably Ctrl-added the whole item.
+- Hovering an entry tells you if another group already displays it, and which one wins.
 
-1. Open the group management screen
-2. Create a new group
-3. Enter the group name
-4. Search for items on the left
-5. Add the targets to the group
-6. Check the preview on the right
-7. Save the group
+### Rules — match by logic instead of by hand
 
-If the save button is disabled, the most common causes are:
+Instead of clicking 200 chairs, write one rule: *namespace is `mcwfurnitures` and the registry name ends with `_chair`*. Rules and hand-picked content can coexist in the same group.
 
-- the group name is still empty
-- there is no valid content in the group yet
-- the group contains advanced structures that the editor cannot modify, so it is read-only
+Rules are built from blocks you can nest:
 
-## Common Operations
+- **Any of…** — match if at least one condition inside matches (OR)
+- **All of…** — match only if every condition matches (AND)
+- **Not…** — exclude whatever matches inside
 
-### 1. Put a few common items into one group
+and the conditions themselves: ID, tag, and namespace (for items, fluids, and custom types), plus the item-only checks — block tag, registry-name starts with / contains / ends with, exact variant, data component equals, and a field inside a data component.
 
-This is the most typical use case. For example, you may want barrels, crafting tables, and chests in one JEI group.
+A mixed example you can build entirely in the Rules tab — "all vanilla logs, plus Macaw's gutters, but never oak". Note the shape: the exclusion sits *beside* the OR, inside an outer All — putting Not inside the Any would match nearly everything that isn't oak:
 
-### 2. Choose between the whole item and one exact variant
+- All of…
+  - Any of…
+    - All of… → block tag `minecraft:logs` + namespace `minecraft`
+    - All of… → namespace `mcwroofs` + name starts with `gutter_`
+  - Not… → item ID `minecraft:oak_log`
 
-Some items only have one version. Others have many variants. The editor usually lets you choose between:
+### Settings — looks and behavior
 
-- adding the whole item category
-- adding only one exact variant
+- **Front and Back Icon** — the collapsed group's icons, picked from the group's own contents. **Fluids and custom ingredients work as icons too.** Leave them empty and the group just uses its first two members.
+- **Five color overrides** — name text, collapsed header, expanded header, expanded background, expanded border.
+- **Priority** — when two groups both match the same entry, the higher-priority group displays it.
+- **Group ID** — shown here with a copy button (useful for pack authors and translations).
+- **Enabled**, and a **JEI preview**. The preview shows everything the group's filter matches — the live list can show fewer, because entries claimed by a higher-priority group don't appear twice.
 
-This matters a lot for potions, enchanted books, and items that carry extra data.
+## Enabling, Disabling, Copying
 
-The editor is also useful as a quick inspection tool for current contents, names, and enabled state.
+- The enable switch applies instantly — no reload, the JEI list updates as soon as you close the Manager.
+- Want to change a mod's or script's group? **Copy as Custom** gives you a fully editable copy of it — rules, settings, everything. "Disable the original group" is checked by default (so you don't see both), applies when you save the copy, and you can untick it.
 
-## Limits: When a Group Becomes Read-Only
+## When Something Looks Wrong
 
-If you open a group and see one of these:
+Run down this list:
 
-- the rule summary is visible but normal editing is not available
-- the save button is disabled
-- the rule page shows unsupported conditions
-
-then the group is usually using logic that is more advanced than plain player-created multi-select groups.
-
-Common reasons include:
-
-- the group requires multiple conditions at once
-- the group excludes some content
-- the group limits matches to one namespace
-- the group uses nested structures
-- the group filters by data component value
-
-This is expected behavior, not a bug.
-
-## What To Do When a Group Is Read-Only
-
-### If you only want to change the name or enabled state
-
-Check whether those settings are still editable. Even if the rule itself is locked, settings like the name or enabled state may still be available.
-
-### If you want to change the rule itself
-
-Do not try to rebuild a "close enough" copy of the same group inside the player editor. Instead, go back to the source of the group.
-
-The source is usually one of these:
-
-- modpack configuration
-- a KubeJS script
-- a built-in group provided by the mod
-
-For most players, the next step is usually:
-
-- report it to the modpack author
-- check the modpack documentation
-- ask whether the group is intentionally read-only
-
-## What the Player Editor Cannot Do
-
-These requests usually belong to the modpack author or to advanced configuration:
-
-- “A and B must both match”
-- “Include the whole set, but exclude a few entries”
-- “Only include content from one mod”
-- “Share the same stable rule set with other players”
-- “Maintain a large set of groups for the whole modpack”
-- “Filter by a specific data field instead of item ID or tag”
-
-Short version:
-
-- personal day-to-day organization: player editor
-- pack-level rule maintenance: modpack author
-
-## Examples
-
-### Example 1: Put a few utility blocks into one group
-
-Goal: collect `minecraft:barrel`, `minecraft:crafting_table`, and `minecraft:chest`.
-
-Steps:
-
-1. Create a new group
-2. Name it `Utility Blocks`
-3. Search for the three blocks and add them
-4. Check the preview
-5. Save
-
-### Example 2: Keep only one exact variant of an item
-
-Goal: group one specific potion or one item with special data, instead of the entire item family.
-
-Steps:
-
-1. Search for the target item
-2. Add the exact variant instead of the whole item
-3. Check that the group only contains the version you expected
-
-If other variants with the same ID also appear, you probably added the whole item rather than one exact variant.
-
-### Example 3: You open an existing group and cannot save it
-
-Suggested flow:
-
-1. Read the rule summary so you understand what the group is doing
-2. Check whether the UI says the rule structure is unsupported
-3. If you only wanted to understand the group, stop there
-4. If you actually need to change the rule, go to the modpack author instead of forcing the GUI to do the job
-
-## Troubleshooting
-
-If a group looks wrong, check these first:
-
-1. whether the group now contains very little content
-2. whether you added the whole item or only one exact variant
-3. whether the group comes from an advanced source and is therefore read-only
-4. whether another group consumed some members first
-5. whether the rule depends on data component values, which usually means JSON or KubeJS was required
-
-## Final Advice
-
-Treat the player editor as a fast organization tool:
-
-- use it for your own day-to-day groups
-- do not force advanced rule work into the GUI
-- when you see read-only, focus on finding the group source
+1. **Group doesn't show up in JEI** — is it enabled? A group also only forms when at least 2 of its members are currently visible in JEI.
+2. **Group scattered while searching** — that's the "Ungroup Small Search Results" option (on by default): if a search matches only 2–4 of a group's members, they're shown as plain entries instead of a header. Turn it off in the mod config if you'd rather keep headers.
+3. **Fewer members than expected** — another group with higher priority may have claimed some entries. The hover tooltip on a cell in the editor tells you who won.
+4. **An entry you added shows a green corner** — it's already covered by one of your rules; no need to add it by hand.
+5. **A group from a pack/mod can't be edited** — that's by design. Copy as Custom if you want your own version.
