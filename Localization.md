@@ -23,8 +23,8 @@ Each file in that folder is a standard Minecraft language file covering built-in
 Follow the standard Minecraft locale convention: `<language_code>.json`, for example:
 
 - `en_us.json`
+- `zh_cn.json`
 - `zh_tw.json`
-- `de_de.json`
 
 ### File format
 
