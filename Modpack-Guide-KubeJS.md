@@ -1,39 +1,10 @@
 # Modpack Guide: KubeJS
 
-> [Home](Home) › [Modpack Developers](Modpack-Guide) › KubeJS Guide
+> [Home](Home) › KubeJS Guide
 
-This page explains how to define Collapsible Groups in KubeJS, including the compile / fallback / unsupported model and examples for item, fluid, and generic ingredient types.
+> **Loader note:** the KubeJS integration is currently **NeoForge-only**.
 
----
-
-## When to Read This Page
-
-- You already use KubeJS and want group rules to live with your existing scripts
-- You know script integration is the real goal, not just static data files
-- You understand that some KubeJS forms depend more heavily on what JEI is currently showing
-
-## Quick Take
-
-- item rules are the most flexible, but structured forms are still better than predicates whenever possible
-- item object filters can compile directly for `itemId`, `itemTag`, `itemNamespace`, `blockTag`, `itemPathStartsWith`, and `itemPathEndsWith`
-- for fluid and generic types, stay with exact ID, `#tag`, `@namespace`, and list OR
-- treat JS predicates as a fallback path, not your main long-term maintenance strategy
-- JS functions are not supported for generic types
-
-## Quick Strategy
-
-The usual order of preference is:
-
-1. See whether exact / tag / namespace / list is enough
-2. For item groups, check whether an object filter can express the rule clearly
-3. Then decide whether `.or()`, `.and()`, or `.except()` expresses the structure clearly
-4. Only use item JS predicates when you cannot express the rule cleanly as a structure
-
-That approach usually produces rules that are easier to understand and less sensitive to changes in JEI visibility.
-
----
-
-## Basic API
+If your pack already lives in KubeJS, group rules can live right next to it. One event, one call per group:
 
 ```js
 RecipeViewerEvents.groupEntries(entryType, event => {
@@ -41,100 +12,38 @@ RecipeViewerEvents.groupEntries(entryType, event => {
 })
 ```
 
-Common `entryType` values:
+**Do you actually need KubeJS?** The [in-game editor](Player-Guide) builds the same groups — including full AND/NOT/namespace rules — and saves them as files you can ship in `config/collapsiblegroups/groups/`. Use KubeJS when you want rules versioned *with your scripts*, or generated programmatically. Use the editor when you just want groups.
 
-- `'item'`
-- `'fluid'`
-- `'mekanism:chemical'`
-- `'chemical'` if the type registered an alias
-- other generic types registered through the API
+## Entry Types
 
-Notes:
+- `'item'` and `'fluid'` — always available.
+- Custom types like `'mekanism:chemical'` (or a short alias like `'chemical'`) — available **only when the owning mod or an integration registered them in code** via `CGApi`. Mekanism chemicals and Productive Bees come pre-wired.
+- Heads-up: the in-game editor auto-discovers *every* JEI ingredient type, but KubeJS event targets are fixed before that discovery runs. If a type isn't pre-registered, scripts can't target it — that's a loader timing limit, not a bug. See [Java API](Java-API) for registering types from a mod.
 
-- whether a short alias like `'chemical'` works depends on whether that type registered an alias
-- when you want the most conservative form in documentation or pack rules, prefer the canonical type ID such as `'mekanism:chemical'`
+## What Filters Can I Pass?
 
----
+Three tiers, from most to least reliable:
 
-## Core Concept: Compile, Fallback, Unsupported
+**1. Structured filters — use these whenever you can.** They compile directly into the same rule model the editor uses, survive reloads, and stay readable:
 
-You can think of the three layers like this:
+- `'minecraft:barrel'` — exact ID
+- `'#minecraft:logs'` — tag
+- `'block:#minecraft:logs'` — block tag (item groups only)
+- `'@create'` — whole namespace
+- `['a', 'b', '#tag', '@mod']` — an array is OR
+- `{ itemNamespace: 'mcwfurnitures', itemPathEndsWith: '_chair' }` — object filters; multiple keys mean AND. Supported keys: `itemId`, `itemTag`, `itemNamespace`, `blockTag`, `itemPathStartsWith`, `itemPathContains`, `itemPathEndsWith`
+- `Ingredient.of(...).or(...)` / `.and(...)` / `.except(...)` — composition. `.or()` compiles to Any, `.and()` to All, `.except()` to All(base, Not(subtracted)). If any operand can't compile structurally, the *whole* expression drops to tier 2.
 
-- compile: the most stable form, closest to explicit data structure
-- fallback: valid, but more dependent on JEI's currently visible entries
-- unsupported: do not expect it to work reliably
+**2. JS predicates — fallback, items and fluids.** `stack => stack.id.endsWith('_chair')` works, but it scans what JEI shows *at load time* and freezes the result as a static snapshot. If visibility changes later, the group doesn't follow until groups reload. Fluid predicates additionally lower to plain fluid IDs, so component-level fluid distinctions are lost. Fine for quick experiments; for long-term rules prefer a structured form. Component checks (`stack.hasComponent(...)`) fall in this tier too — if you need a *stable* component rule, build it in the editor's Rules tab or the [config file](Config-Reference) instead.
 
-### 1. Directly compilable structured filters
+**3. Unsupported.** JS functions and regex-style patterns for custom types (they only snapshot for items/fluids). If you're reaching for these, the rule probably wants to be a structured filter or an editor-made group.
 
-These are the most stable forms and the closest to explicit JSON-style structure.
+## Items
 
-Common item examples:
-
-- `'minecraft:barrel'`
-- `'#minecraft:logs'`
-- `'block:#minecraft:logs'`
-- `'@minecraft'`
-- `['minecraft:barrel', 'minecraft:chest']`
-- `{ itemNamespace: 'mcwfurnitures', itemPathEndsWith: '_chair' }`
-- `{ itemNamespace: 'mcwroofs', itemPathStartsWith: 'gutter_' }`
-- `{ blockTag: 'minecraft:logs' }`
-- `Ingredient.of('minecraft:barrel').or(...)`
-- `Ingredient.of(...).and(...)`
-- `Ingredient.of(...).except(...)`
-
-Common fluid / generic examples:
-
-- `'minecraft:water'`
-- `'#c:water'`
-- `'@mekanism'`
-- `['@mekanism', '#c:water']`
-
-### 2. Not directly structured, but supported through fallback lowering
-
-These forms do not compile directly into the AST. Instead, they scan JEI's currently visible content once and then lower the result into simpler nodes.
-
-The most typical example is an item JS predicate:
+The bread and butter. A few copyable patterns:
 
 ```js
-stack => stack.id === 'minecraft:apple' || stack.id === 'minecraft:bread'
-```
-
-This works, but keep these points in mind:
-
-- it scans JEI's currently visible content when groups load
-- it produces a one-time static snapshot, not a continuously reevaluated dynamic filter
-- it is harder to read than JSON
-- it is usually less stable for long-term maintenance than a structured form
-
-So if visible entries change later, you usually need to reload groups before the result updates.
-
-**About `HasComponent` in KubeJS:** there is currently no direct compile-time KubeJS binding for `HasComponent`. If you need component-value filtering in KubeJS, use a JS predicate on the fallback path, for example:
-
-```js
-stack => stack.hasComponent('apotheosis:gem') && stack.getComponent('apotheosis:gem').toString() === 'apotheosis:core/ballast'
-```
-
-This still goes through fallback lowering and still creates a one-time static snapshot. If you need a stable long-term component rule, use [JSON `HasComponent`](Modpack-Guide-JSON) instead.
-
-**About `ComponentPath` in KubeJS:** there is also no compile-time KubeJS binding for `ComponentPath`. If you need to reach a nested field inside a component, use a JS predicate on the fallback path. For stable long-term rules of this kind, [JSON `ComponentPath`](Modpack-Guide-JSON) is the better choice.
-
-### 3. Unsupported
-
-Common examples:
-
-- JS functions for generic types
-- regex-like patterns
-- special custom ingredient forms that cannot be lowered into structured nodes
-
-If your rule is drifting into this area, it is usually a good time to stop and ask whether JSON would be clearer.
-
----
-
-## Reference: Item
-
-### Example 1: basic OR
-
-```js
+// Plain OR — a handful of specific things
 RecipeViewerEvents.groupEntries('item', event => {
   event.group(
     ['minecraft:barrel', 'minecraft:crafting_table', 'minecraft:chest'],
@@ -144,9 +53,8 @@ RecipeViewerEvents.groupEntries('item', event => {
 })
 ```
 
-### Example 2: OR with tag and namespace mixed in
-
 ```js
+// Mix IDs, tags, and namespaces freely in one OR
 RecipeViewerEvents.groupEntries('item', event => {
   event.group(
     ['#minecraft:logs', '@create', 'minecraft:barrel'],
@@ -156,9 +64,8 @@ RecipeViewerEvents.groupEntries('item', event => {
 })
 ```
 
-### Example 3: AND
-
 ```js
+// AND — both sides must match (intersection, not merge!)
 RecipeViewerEvents.groupEntries('item', event => {
   event.group(
     Ingredient.of('#minecraft:logs').and(Ingredient.of('@minecraft')),
@@ -168,11 +75,8 @@ RecipeViewerEvents.groupEntries('item', event => {
 })
 ```
 
-Note: `.and()` expresses intersection — both conditions must be true at the same time. It does not merge two sets into one. If you want OR behavior, use an array or `.or()`.
-
-### Example 4: EXCEPT / NOT
-
 ```js
+// EXCEPT — everything in the tag, minus one
 RecipeViewerEvents.groupEntries('item', event => {
   event.group(
     Ingredient.of('#minecraft:planks').except(Ingredient.of('minecraft:oak_planks')),
@@ -182,37 +86,8 @@ RecipeViewerEvents.groupEntries('item', event => {
 })
 ```
 
-Note: `.except()` compiles to `All(..., Not(...))`, so groups that use it are usually read-only in the player editor.
-
-### Example 5: nested AND/OR
-
 ```js
-RecipeViewerEvents.groupEntries('item', event => {
-  event.group(
-    Ingredient.of('#minecraft:logs')
-      .and(Ingredient.of('@minecraft'))
-      .or(Ingredient.of('#minecraft:planks').and(Ingredient.of('@create'))),
-    'mypack:wood_family_mixed',
-    'Wood Family Mixed'
-  )
-})
-```
-
-### Example 6: fallback predicate
-
-```js
-RecipeViewerEvents.groupEntries('item', event => {
-  event.group(
-    stack => stack.id === 'minecraft:apple' || stack.id === 'minecraft:bread',
-    'mypack:simple_food_pair',
-    'Simple Food Pair'
-  )
-})
-```
-
-### Example 7: structured object filter for item path matching
-
-```js
+// Name-pattern matching without a JS predicate
 RecipeViewerEvents.groupEntries('item', event => {
   event.group(
     { itemNamespace: 'mcwfurnitures', itemPathEndsWith: '_chair' },
@@ -222,123 +97,46 @@ RecipeViewerEvents.groupEntries('item', event => {
 })
 ```
 
-This compiles directly into structured filter nodes. It is usually a better long-term choice than a JS predicate like `stack => stack.id.endsWith('_chair')`.
+### The mixed example worth stealing
 
-### Example 8: block tag with string or object syntax
-
-```js
-RecipeViewerEvents.groupEntries('item', event => {
-  event.group(
-    'block:#minecraft:logs',
-    'mypack:logs_by_block_tag',
-    'Logs by Block Tag'
-  )
-
-  event.group(
-    { blockTag: 'minecraft:logs', itemNamespace: 'minecraft' },
-    'mypack:vanilla_logs_by_block_tag',
-    'Vanilla Logs by Block Tag'
-  )
-})
-```
-
-Notes:
-
-- `block:#...` is item-only
-- object filters with multiple keys compile as `ALL(...)`
-- item object filters currently support `itemId`, `itemTag`, `itemNamespace`, `blockTag`, `itemPathStartsWith`, and `itemPathEndsWith`
-
-### Example 9: mixed structured filters in one group
+Three different matching strategies, one group, zero predicates:
 
 ```js
 RecipeViewerEvents.groupEntries('item', event => {
   event.group(
     [
-      { blockTag: 'minecraft:logs', itemNamespace: 'minecraft' },
-      { itemNamespace: 'mcwroofs', itemPathStartsWith: 'gutter_' }
+      { blockTag: 'minecraft:logs', itemNamespace: 'minecraft' },  // vanilla log family, by block tag
+      { itemNamespace: 'mcwroofs', itemPathStartsWith: 'gutter_' }, // prefix-named mod family
+      { itemNamespace: 'mcwfurnitures', itemPathEndsWith: '_chair' } // suffix-named mod family
     ],
-    'mypack:wood_and_roof_mix',
-    'Wood and Roof Mix'
+    'mypack:wood_and_macaw_mix',
+    'Wood and Macaw Mix'
   )
 })
 ```
 
-Why this is a good mixed example:
+Each branch stays structured and readable; the array gives you the OR. Need an exclusion on top ("…but never oak")? Wrap it: `Ingredient.of(/* the OR above */).except(Ingredient.of('minecraft:oak_log'))` — nesting stays fully structured as long as every operand compiles. When a rule gets deep enough that the script stops being readable, that's your cue to build it in the [editor](Player-Guide) instead.
 
-- the first branch uses `blockTag + itemNamespace` as a direct structured filter
-- the second branch uses `itemNamespace + itemPathStartsWith` for a naming-based mod family
-- the array gives you OR behavior without dropping back to a large JS predicate
-- if you also need exclusions for an `itemPath*` branch, JSON is usually the clearer long-term format
+## Fluids
 
----
-
-## Reference: Fluid
-
-### Example 1: basic OR
+Keep fluid filters simple: IDs, `#tag`, `@namespace`, and OR arrays.
 
 ```js
 RecipeViewerEvents.groupEntries('fluid', event => {
-  event.group(
-    ['minecraft:water', 'minecraft:lava'],
-    'mypack:basic_fluids',
-    'Basic Fluids'
-  )
+  event.group(['minecraft:water', 'minecraft:lava'], 'mypack:basic_fluids', 'Basic Fluids')
+  event.group(['#c:water', '@create'], 'mypack:water_and_create', 'Water and Create Fluids')
+  event.group('@mekanism', 'mypack:mekanism_fluids', 'Mekanism Fluids')
 })
 ```
 
-### Example 2: tag and namespace mixed
+## Custom Types
 
-```js
-RecipeViewerEvents.groupEntries('fluid', event => {
-  event.group(
-    ['#c:water', '@create'],
-    'mypack:water_and_create_fluids',
-    'Water and Create Fluids'
-  )
-})
-```
-
-### Example 3: namespace-focused
-
-```js
-RecipeViewerEvents.groupEntries('fluid', event => {
-  event.group(
-    '@mekanism',
-    'mypack:mekanism_fluids',
-    'Mekanism Fluids'
-  )
-})
-```
-
----
-
-## Reference: Generic Type
-
-### Example 1: exact ID
+Same shapes as fluids, on a registered type:
 
 ```js
 RecipeViewerEvents.groupEntries('mekanism:chemical', event => {
-  event.group(
-    'mekanism:hydrogen',
-    'mypack:hydrogen',
-    'Hydrogen'
-  )
-})
-```
-
-### Example 2: tag and namespace
-
-```js
-RecipeViewerEvents.groupEntries('mekanism:chemical', event => {
+  event.group('mekanism:hydrogen', 'mypack:hydrogen', 'Hydrogen')
   event.group('#mekanism:gases', 'mypack:gases', 'Gases')
-  event.group('@mekanism', 'mypack:mekanism_chemicals', 'Mekanism Chemicals')
-})
-```
-
-### Example 3: list OR
-
-```js
-RecipeViewerEvents.groupEntries('mekanism:chemical', event => {
   event.group(
     ['mekanism:oxygen', 'mekanism:hydrogen', '#mekanism:gases'],
     'mypack:basic_gases_plus_tag',
@@ -347,37 +145,10 @@ RecipeViewerEvents.groupEntries('mekanism:chemical', event => {
 })
 ```
 
----
+## Good Habits
 
-## Final Mixed Example
-
-If you want one last copyable example that uses the newer item methods together, this is a good pattern to keep around:
-
-```js
-RecipeViewerEvents.groupEntries('item', event => {
-  event.group(
-    [
-      { blockTag: 'minecraft:logs', itemNamespace: 'minecraft' },
-      { itemNamespace: 'mcwroofs', itemPathStartsWith: 'gutter_' },
-      { itemNamespace: 'mcwfurnitures', itemPathEndsWith: '_chair' }
-    ],
-    'mypack:wood_and_macaw_mix',
-    'Wood and Macaw Mix'
-  )
-})
-```
-
-This works well because:
-
-- `blockTag` handles block-backed vanilla families cleanly
-- `itemPathStartsWith` handles prefix-based mod naming
-- `itemPathEndsWith` handles suffix-based mod naming
-- each branch stays structured and readable instead of turning into one large JS predicate
-
-If you need exclusions on top of this kind of rule, JSON is usually the better long-term format.
-
----
-
-**Continue reading:**
-- [Overview and Getting Started](Modpack-Guide)
-- [JSON Guide](Modpack-Guide-JSON)
+- Namespace every `groupId` (`mypack:...`) — collisions override silently.
+- One logical family per script file beats one giant file.
+- KubeJS groups are **source-read-only** in the player editor: players can toggle enabled, and that's it — until they use Copy as Custom, which gives them a fully editable copy (the original gets disabled by default). If read-only is intentional, say so in your pack notes.
+- Your `groupId` becomes a stable internal ID that expansion/enabled state persists against: items get `__kjs_<groupId>`, fluids `__kjs_fluid_<groupId>`, custom types `__kjs_<typeId>_<groupId>` (with `:` and `/` becoming `_`). Rename a `groupId` and players' expand/enabled state for it resets.
+- **Troubleshooting order:** is the group enabled? → does JEI currently show ≥2 members (and is search ungrouping small results)? → did a higher-priority group claim them first? → typo in the filter? → is this a predicate that snapshotted stale visibility? → for custom types: was the type pre-registered by a mod?
