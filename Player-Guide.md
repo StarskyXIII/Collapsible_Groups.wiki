@@ -6,12 +6,14 @@ Everything on this page happens in-game. You don't need to touch a single file �
 
 ## Getting Around
 
-- Open your inventory with JEI visible. To the left of JEI's config button you'll find the **Groups** button — it opens the **Group Manager**.
+- Open your inventory with the recipe viewer visible. Click **Groups** to open the **Group Manager**.
+  - In JEI, the button is to the left of the config button.
+  - In EMI, the button is in the bottom-left row, just to the right of the recipe tree button.
 - The Manager shows every group as a card: icon, name, member count, and an enable/disable switch. What else you can do depends on where the group came from:
   - **Your own groups** — edit, delete, everything.
-  - **Groups from a mod or a KubeJS script** — enable/disable, plus **Copy as Custom** (more below). The source owns them, so direct editing is off.
+  - **Groups from a mod, resource pack, or KubeJS script** — enable/disable, plus **Copy as Custom** (more below). The source owns them, so direct editing is off.
   - Batch-select cards to enable/disable many at once (batch delete works on your own groups).
-- In the JEI list itself, a group shows up as a single stacked icon with a count badge. **Click to expand or collapse it.** Hover for a preview of what's inside.
+- In the JEI ingredient list or EMI index sidebar, a group shows up as a single stacked icon with a count badge. **Click to expand or collapse it.** Hover for a preview of what's inside. EMI's other sidebars, including Favorites, keep their usual behavior.
 
 ## Quick Start: Your First Group
 
@@ -21,13 +23,13 @@ Say you want barrels, crafting tables, and chests in one group:
 2. Type a name — "Utility Blocks".
 3. You land on the **Contents** tab. Search for `barrel` on the left, click it to add. Repeat for the others.
 4. The right side shows a live preview of the group.
-5. **Save.** Done — the JEI list now shows one entry instead of three.
+5. **Save.** Done — the viewer now shows one entry instead of three.
 
 ## The Three Editor Tabs
 
 ### Contents — pick things by hand
 
-The left panel lists everything JEI knows about, split into **Items**, **Fluids**, and **Other Types** tabs. Other Types is where custom mod ingredients live — Mekanism chemicals, Applied Replication matter, anything a mod shows in JEI. They appear automatically; you never need to enable support for them.
+The left panel lists entries from the active viewer in **Items**, **Fluids**, and **Other Types**. Other Types contains custom ingredients exposed by the viewer, such as Mekanism chemicals.
 
 Handy tricks:
 
@@ -46,7 +48,7 @@ Rules are built from blocks you can nest:
 - **All of…** — match only if every condition matches (AND)
 - **Not…** — exclude whatever matches inside
 
-and the conditions themselves: ID, tag, and namespace (for items, fluids, and custom types), plus the item-only checks — block tag, registry-name starts with / contains / ends with, exact variant, data component equals, and a field inside a data component.
+and the conditions themselves: ID, tag, and namespace (for items, fluids, and custom types), plus the item-only checks — block tag, registry-name starts with / contains / ends with, and exact variant. On Minecraft 1.20.1, you can match the item's full NBT tag or a value at an NBT path. On 1.21.1 and 26.1.2, you can match a data component or a field inside it.
 
 A mixed example you can build entirely in the Rules tab — "all vanilla logs, plus Macaw's gutters, but never oak". Note the shape: the exclusion sits *beside* the OR, inside an outer All — putting Not inside the Any would match nearly everything that isn't oak:
 
@@ -62,18 +64,18 @@ A mixed example you can build entirely in the Rules tab — "all vanilla logs, p
 - **Five color overrides** — name text, collapsed header, expanded header, expanded background, expanded border.
 - **Priority** — when two groups both match the same entry, the higher-priority group displays it.
 - **Group ID** — shown here with a copy button (useful for pack authors and translations).
-- **Enabled**, and a **JEI preview**. The preview shows everything the group's filter matches — the live list can show fewer, because entries claimed by a higher-priority group don't appear twice.
+- **Enabled**, and a **Viewer Preview**. The preview shows everything the group's filter matches — the live list can show fewer, because entries claimed by a higher-priority group don't appear twice.
 
 ## Enabling, Disabling, Copying
 
-- The enable switch applies instantly — no reload, the JEI list updates as soon as you close the Manager.
-- Want to change a mod's or script's group? **Copy as Custom** gives you a fully editable copy of it — rules, settings, everything. "Disable the original group" is checked by default (so you don't see both), applies when you save the copy, and you can untick it.
+- The enable switch applies instantly — no reload, the viewer updates as soon as you close the Manager.
+- Want to change a group from a mod, resource pack, or script? **Copy as Custom** gives you a fully editable copy of it — rules, settings, everything. "Disable the original group" is checked by default (so you don't see both), applies when you save the copy, and you can untick it.
 
 ## When Something Looks Wrong
 
 Run down this list:
 
-1. **Group doesn't show up in JEI** — is it enabled? A group also only forms when at least 2 of its members are currently visible in JEI.
+1. **Group doesn't show up in the viewer** — is it enabled? A group also only forms when at least 2 of its members are currently visible in the ingredient list or index sidebar.
 2. **Group scattered while searching** — that's the "Ungroup Small Search Results" option (on by default): if a search matches only 2–4 of a group's members, they're shown as plain entries instead of a header. Turn it off in the mod config if you'd rather keep headers.
 3. **Fewer members than expected** — another group with higher priority may have claimed some entries. The hover tooltip on a cell in the editor tells you who won.
 4. **An entry you added shows a green corner** — it's already covered by one of your rules; no need to add it by hand.

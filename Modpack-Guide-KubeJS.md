@@ -2,7 +2,27 @@
 
 > [Home](Home) › KubeJS Guide
 
-> **Loader note:** the KubeJS integration is currently **NeoForge-only**.
+## Minecraft 1.20.1
+
+KubeJS 6 integration is available on Fabric and Forge. Register named group sources with `CGEvents.groups` in `kubejs/client_scripts/`:
+
+```js
+CGEvents.groups(event => {
+  event.source('mypack:utility', source => {
+    source.add('mypack:utility_blocks', 'Utility Blocks', source.any([
+      source.itemId('minecraft:barrel'),
+      source.itemId('minecraft:crafting_table'),
+      source.itemId('minecraft:chest')
+    ]))
+  })
+})
+```
+
+Use `source.item`, `source.itemTag`, or `source.fluid` for single rules, and `source.any`, `source.all`, or `source.not` to combine rules with `source.add`. Item variants use `source.exact` for an item stack, or `source.nbt` and `source.nbtPath` to build SNBT filters. The `RecipeViewerEvents.groupEntries` examples below apply to the NeoForge integration.
+
+## Minecraft 1.21.1 and 26.1.2
+
+KubeJS integration is available on NeoForge. Place these examples in `kubejs/client_scripts/`. Both versions also support the `CGEvents.groups` named-source pattern above for item, fluid, and logical rules.
 
 If your pack already lives in KubeJS, group rules can live right next to it. One event, one call per group:
 
@@ -18,7 +38,7 @@ RecipeViewerEvents.groupEntries(entryType, event => {
 
 - `'item'` and `'fluid'` — always available.
 - Custom types like `'mekanism:chemical'` (or a short alias like `'chemical'`) — available **only when the owning mod or an integration registered them in code** via `CGApi`. Mekanism chemicals and Productive Bees come pre-wired.
-- Heads-up: the in-game editor auto-discovers *every* JEI ingredient type, but KubeJS event targets are fixed before that discovery runs. If a type isn't pre-registered, scripts can't target it — that's a loader timing limit, not a bug. See [Java API](Java-API) for registering types from a mod.
+- Heads-up: the in-game editor auto-discovers registered JEI ingredient types, but KubeJS event targets are fixed before that discovery runs. If a type isn't pre-registered, scripts can't target it — that's a loader timing limit, not a bug. See [Java API](Java-API) for registering types from a mod.
 
 ## What Filters Can I Pass?
 
@@ -34,7 +54,7 @@ Three tiers, from most to least reliable:
 - `{ itemNamespace: 'mcwfurnitures', itemPathEndsWith: '_chair' }` — object filters; multiple keys mean AND. Supported keys: `itemId`, `itemTag`, `itemNamespace`, `blockTag`, `itemPathStartsWith`, `itemPathContains`, `itemPathEndsWith`
 - `Ingredient.of(...).or(...)` / `.and(...)` / `.except(...)` — composition. `.or()` compiles to Any, `.and()` to All, `.except()` to All(base, Not(subtracted)). If any operand can't compile structurally, the *whole* expression drops to tier 2.
 
-**2. JS predicates — fallback, items and fluids.** `stack => stack.id.endsWith('_chair')` works, but it scans what JEI shows *at load time* and freezes the result as a static snapshot. If visibility changes later, the group doesn't follow until groups reload. Fluid predicates additionally lower to plain fluid IDs, so component-level fluid distinctions are lost. Fine for quick experiments; for long-term rules prefer a structured form. Component checks (`stack.hasComponent(...)`) fall in this tier too — if you need a *stable* component rule, build it in the editor's Rules tab or the [config file](Config-Reference) instead.
+**2. JS predicates — fallback, items and fluids.** `stack => stack.id.endsWith('_chair')` works, but it scans the available entries *at load time* and freezes the result as a static snapshot. If visibility changes later, the group doesn't follow until groups reload. Fluid predicates additionally lower to plain fluid IDs, so component-level fluid distinctions are lost. Fine for quick experiments; for long-term rules prefer a structured form. Component checks (`stack.hasComponent(...)`) fall in this tier too — if you need a *stable* component rule, build it in the editor's Rules tab or the [config file](Config-Reference) instead.
 
 **3. Unsupported.** JS functions and regex-style patterns for custom types (they only snapshot for items/fluids). If you're reaching for these, the rule probably wants to be a structured filter or an editor-made group.
 
@@ -150,5 +170,5 @@ RecipeViewerEvents.groupEntries('mekanism:chemical', event => {
 - Namespace every `groupId` (`mypack:...`) — collisions override silently.
 - One logical family per script file beats one giant file.
 - KubeJS groups are **source-read-only** in the player editor: players can toggle enabled, and that's it — until they use Copy as Custom, which gives them a fully editable copy (the original gets disabled by default). If read-only is intentional, say so in your pack notes.
-- Your `groupId` becomes a stable internal ID that expansion/enabled state persists against: items get `__kjs_<groupId>`, fluids `__kjs_fluid_<groupId>`, custom types `__kjs_<typeId>_<groupId>` (with `:` and `/` becoming `_`). Rename a `groupId` and players' expand/enabled state for it resets.
-- **Troubleshooting order:** is the group enabled? → does JEI currently show ≥2 members (and is search ungrouping small results)? → did a higher-priority group claim them first? → typo in the filter? → is this a predicate that snapshotted stale visibility? → for custom types: was the type pre-registered by a mod?
+- For `RecipeViewerEvents.groupEntries`, expansion and enabled state use stable internal IDs. Items get `__kjs_<groupId>`, fluids `__kjs_fluid_<groupId>`, custom types `__kjs_<typeId>_<groupId>` (with `:` and `/` becoming `_`). Rename a `groupId` and players' expand/enabled state for it resets.
+- **Troubleshooting order:** is the group enabled? → does the active viewer currently show ≥2 members (and is search ungrouping small results)? → did a higher-priority group claim them first? → typo in the filter? → is this a predicate that snapshotted stale visibility? → for custom types: was the type pre-registered by a mod?

@@ -8,15 +8,9 @@ This page explains how to translate group display names — both for built-in gr
 
 ## Built-in group translations
 
-Built-in groups are groups shipped with the mod itself (for example, the Iron's Spellbooks spell scroll groups). Their translation files live in the `group_lang` folder of the repository:
+Built-in groups ship with the mod. The source definitions in [builtin-groups](https://github.com/StarskyXIII/Collapsible_Groups/tree/main/builtin-groups) contain each group's `name.translate` key and English `name.fallback`. The build generates `assets/collapsible_groups/group_lang/en_us.json` from those definitions.
 
-```
-common/src/main/resources/assets/collapsible_groups/group_lang/
-```
-
-Each file in that folder is a standard Minecraft language file covering built-in group names. If your language is missing or incomplete, you can contribute a new or updated file as a pull request.
-
-→ [Browse existing language files on GitHub](https://github.com/StarskyXIII/Collapsible_Groups/tree/main/common/src/main/resources/assets/collapsible_groups/group_lang)
+To translate a group in a resource pack, put its key and translated name in a regular language file such as `assets/collapsible_groups/lang/zh_tw.json`.
 
 ### File naming
 
@@ -32,18 +26,18 @@ Each file is a flat JSON object mapping translation keys to display strings:
 
 ```json
 {
-  "group.collapsible_groups.irons_spellbooks.blood_needles": "Blood Needles Scrolls",
-  "group.collapsible_groups.irons_spellbooks.chain_creeper": "Chain Creeper Scrolls"
+  "collapsible_groups.group.__default_irons_spellbooks_scroll_blood_needles": "Blood Needles Scrolls",
+  "collapsible_groups.group.__default_irons_spellbooks_scroll_chain_creeper": "Chain Creeper Scrolls"
 }
 ```
 
-Translation keys for built-in groups follow the pattern `group.collapsible_groups.<group_id_path>`.
+Use the exact `name.translate` key from the definition.
 
 ---
 
 ## Custom group translations
 
-Custom groups — groups created through the in-game editor, defined in JSON config, or added via KubeJS — can also have proper translation support. To generate or update a translation file for the groups in your pack, use the in-game command:
+Custom groups — groups created through the in-game editor, defined in JSON config or a resource pack, or added via KubeJS — can also have proper translation support. To generate or update a translation file for the groups in your pack, use the in-game command:
 
 ```
 /cg group_key dump <language>
@@ -56,7 +50,7 @@ For example:
 /cg group_key dump zh_tw
 ```
 
-This outputs a translation file containing every key needed for your current custom groups in the specified language.
+This outputs a translation file containing the keys for all currently loaded groups, including built-in groups.
 
 The generated file is written to the mod's config folder:
 
@@ -106,7 +100,7 @@ This means a translation placed in the `config` folder takes priority over bundl
 
 | Goal | How |
 |---|---|
-| Translate a built-in group | Contribute to `group_lang/` on GitHub |
+| Translate a built-in group | Use its `name.translate` key in a language file |
 | Generate keys for custom groups | `/cg group_key dump <language>` |
 | Find the generated custom translation file | `config/collapsiblegroups/lang/<language>.json` |
 | Override any existing translation | Edit `config/collapsiblegroups/lang/<language>.json` |
