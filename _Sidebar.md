@@ -10,6 +10,7 @@
 **Modpack Developers**
 - [KubeJS Guide](Modpack-Guide-KubeJS)
 - [Config File Reference](Config-Reference)
+- [Resource Pack Format](Config-Reference#resource-pack-format)
 
 ---
 
