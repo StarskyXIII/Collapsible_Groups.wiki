@@ -4,21 +4,68 @@
 
 ## Minecraft 1.20.1
 
-KubeJS 6 integration is available on Fabric and Forge. Register named group sources with `CGEvents.groups` in `kubejs/client_scripts/`:
+KubeJS 6 integration is available on Fabric and Forge. Copy any of these `CGEvents.groups` examples into `kubejs/client_scripts/`. Each `event.source` uses a unique source ID, so you can use the examples together.
+
+### Item and fluid groups
+
+`source.ingredient` accepts an array of item IDs, `#tag` strings, and `@namespace` strings. This item group includes barrels, logs, and items from Create if installed. The fluid group uses exact fluid IDs.
 
 ```js
 CGEvents.groups(event => {
-  event.source('mypack:utility', source => {
-    source.add('mypack:utility_blocks', 'Utility Blocks', source.any([
-      source.itemId('minecraft:barrel'),
-      source.itemId('minecraft:crafting_table'),
-      source.itemId('minecraft:chest')
+  event.source('mypack:basics', source => {
+    source.ingredient('mypack:utility_items', 'Utility Items', [
+      'minecraft:barrel',
+      '#minecraft:logs',
+      '@create'
+    ])
+
+    source.add('mypack:vanilla_fluids', 'Vanilla Fluids', source.any([
+      source.fluidId('minecraft:water'),
+      source.fluidId('minecraft:lava')
     ]))
   })
 })
 ```
 
-Use `source.item`, `source.itemTag`, or `source.fluid` for single rules, and `source.any`, `source.all`, or `source.not` to combine rules with `source.add`. Item variants use `source.exact` for an item stack, or `source.nbt` and `source.nbtPath` to build SNBT filters. The `RecipeViewerEvents.groupEntries` examples below apply to the NeoForge integration.
+### Combine rules
+
+This group includes items in either the logs or planks tag and excludes oak logs.
+
+```js
+CGEvents.groups(event => {
+  event.source('mypack:wood', source => {
+    source.add('mypack:wood_except_oak_logs', 'Wood Except Oak Logs', source.all([
+      source.any([
+        source.itemTag('minecraft:logs'),
+        source.itemTag('minecraft:planks')
+      ]),
+      source.not(source.itemId('minecraft:oak_log'))
+    ]))
+  })
+})
+```
+
+### Match item variants with SNBT
+
+`source.nbt` compares the entire item tag with an SNBT compound. `source.nbtPath` compares one value and allows other fields in the tag. Combine either rule with `source.itemId` to restrict it to a specific item. In this example, the inner double quotes make the potion ID an SNBT string.
+
+```js
+CGEvents.groups(event => {
+  event.source('mypack:potions', source => {
+    source.add('mypack:healing_potions', 'Healing Potions', source.all([
+      source.itemId('minecraft:potion'),
+      source.any([
+        source.nbt('{Potion:"minecraft:healing"}'),
+        source.nbtPath('Potion', '"minecraft:strong_healing"')
+      ])
+    ]))
+  })
+})
+```
+
+For a single ID or tag, you can also use `source.item(groupId, name, itemId)`, `source.itemTag(groupId, name, tagId)`, or `source.fluid(groupId, name, fluidId)`. Use `source.exact(groupId, name, stack)` to match an exact item stack.
+
+The `RecipeViewerEvents.groupEntries` examples below apply to the NeoForge integration.
 
 ## Minecraft 1.21.1 and 26.1.2
 

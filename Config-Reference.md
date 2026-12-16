@@ -4,6 +4,34 @@
 
 The [in-game editor](Player-Guide) saves one JSON file per group in `config/collapsiblegroups/groups/`. Pack authors can edit those files directly or use the same document format in a [resource pack](#resource-pack-format).
 
+## Quick Start: Minimal Examples
+
+Save this JSON as `config/collapsiblegroups/groups/mypack_utility.json` to group barrels and crafting tables.
+
+```json
+{
+  "id": "mypack_utility",
+  "name": "Utility Blocks",
+  "filter": {
+    "any": [
+      { "type": "item", "id": "minecraft:barrel" },
+      { "type": "item", "id": "minecraft:crafting_table" }
+    ]
+  }
+}
+```
+
+To ship the same group in a client resource pack, put the JSON at the path shown below. See [Resource Pack Format](#resource-pack-format) for the `pack.mcmeta` contents for your Minecraft version.
+
+```text
+My Groups/
++-- pack.mcmeta
++-- assets/
+    +-- collapsible_groups/
+        +-- groups/
+            +-- mypack_utility.json
+```
+
 ## Fields
 
 | Field | Required | Notes |
